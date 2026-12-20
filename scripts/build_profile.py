@@ -65,10 +65,10 @@ h.append(f'<table width="100%" cellpadding="0" cellspacing="0" border="0" style=
 
 # title + lede
 h.append(f'<div style="margin:0;padding:26px 20px 22px;border-bottom:1px solid {LINE};">'
-         f'<div style="margin:0 0 12px;font-family:{SANS};font-size:11px;font-weight:bold;letter-spacing:0.3em;text-transform:uppercase;color:{GOLD};">'
-         f'<span style="color:#5e2620;letter-spacing:0;">&mdash;&mdash;</span> For people, with money <span style="color:#5e2620;letter-spacing:0;">&mdash;&mdash;</span></div>'
-         f'<h2 style="margin:0 0 18px;padding:0;font-family:{SANS};font-size:28px;font-weight:bold;color:{HI};letter-spacing:0.03em;line-height:1.2;text-transform:uppercase;">'
+         f'<h2 style="margin:0 0 10px;padding:0;font-family:{SANS};font-size:28px;font-weight:bold;color:{HI};letter-spacing:0.03em;line-height:1.2;text-transform:uppercase;">'
          f'Subduco Syndicate, <span style="color:{RED};">the</span> premier make-a-wish foundation.</h2>'
+         f'<div style="margin:0 0 18px;font-family:{SANS};font-size:11px;font-weight:bold;letter-spacing:0.3em;text-transform:uppercase;color:{GOLD};">'
+         f'<span style="color:#5e2620;letter-spacing:0;">&mdash;&mdash;</span> For people, with money <span style="color:#5e2620;letter-spacing:0;">&mdash;&mdash;</span></div>'
          f'<p style="margin:0;padding:0 0 0 16px;font-size:17px;line-height:1.65;color:#e6dcd4;border-left:3px solid {RED};">'
          f'The Subduco Syndicate has transformed from its shadowy origins into a legitimate corporate entity, recognizing that greater profits can be achieved through legal channels while maintaining its extensive influence throughout the galaxy. With roots stretching from the bustling streets of Coruscant to the remote expanses of Tatooine, the Syndicate has evolved into a multifaceted organization operating within the bounds of the law.</p></div>')
 
@@ -215,9 +215,9 @@ prices = [(1, "Single Pack", "13,800,000"), (2, "Double Pack", "15,100,000"), (3
 h.append('<div style="display:flex;flex-wrap:wrap;margin:0 -6px;">')
 for veh, src in (("Personnel Skiff", PSM), ("Bantha", BANTHA)):
     rows = "".join(
-        f'<tr><td style="{TD}"><div style="font-family:{SANS};font-weight:bold;color:{HI};letter-spacing:0.03em;">{name} <span style="font-family:{MONO};font-weight:normal;font-size:11px;color:{MUTED};">+{n}&times;</span></div>'
-        f'<div style="margin-top:6px;">{thumb(YT, "YT-2000", 34)}' + thumb(src, veh, 30) * n + '</div></td>'
-        f'<td style="{TD}text-align:right;" align="right">{cr(price)}</td></tr>' for n, name, price in prices)
+        f'<tr><td style="padding:9px 10px 0;"><div style="font-family:{SANS};font-weight:bold;color:{HI};letter-spacing:0.03em;">{name} <span style="font-family:{MONO};font-weight:normal;font-size:11px;color:{MUTED};">+{n}&times;</span></div></td>'
+        f'<td style="padding:9px 10px 0;text-align:right;" align="right">{cr(price)}</td></tr>'
+        f'<tr><td colspan="2" style="{TD}padding-top:6px;white-space:nowrap;">{thumb(YT, "YT-2000", 34)}' + thumb(src, veh, 30) * n + '</td></tr>' for n, name, price in prices)
     h.append(f'<div style="{QUAD}padding:0 6px 10px;">' + TABLE + f'<tr><td colspan="2" style="{TH}">YT-2000 + {veh}</td></tr>{rows}</table></div>')
 h.append('</div>')
 
