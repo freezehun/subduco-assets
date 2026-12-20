@@ -53,7 +53,7 @@ MAP = "https://www.swcombine.com/rules/?Galaxy_Map&amp;"
 ASSETS = "https://raw.githubusercontent.com/freezehun/subduco-assets/dev/images/"
 
 h = []
-h.append(f'<div style="margin:0 auto;padding:0;width:100%;max-width:1000px;box-sizing:border-box;background:#0c0909;color:{TXT};font-family:{SERIF};'
+h.append(f'<div style="margin:0 auto;padding:0;width:100%;width:min(1000px, max(300px, calc(100vw - 440px)));box-sizing:border-box;background:#0c0909;color:{TXT};font-family:{SERIF};'
          f'border:1px solid {LINE};border-top:3px solid {RED};">')
 
 # masthead (the faction page already shows the banner)
