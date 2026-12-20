@@ -6,7 +6,7 @@ MAP_IMG = sys.argv[2] if len(sys.argv) > 2 else "MAP_IMAGE_URL"
 
 # palette / type
 SERIF = "Georgia,serif"
-SANS = "Trebuchet MS,Arial,sans-serif"
+SANS = "Trebuchet MS,sans-serif"
 MONO = "Courier New,monospace"
 RED, GOLD, GOLD_T = "#c0392b", "#b8923a", "#d4ab4e"
 TXT, DIM, MUTED, HI = "#cfc6bf", "#b9aea6", "#7a6a63", "#f2ebe5"
@@ -44,14 +44,14 @@ P = f'margin:0 0 14px;font-size:15.5px;line-height:1.8;color:{DIM};'
 TH = (f'padding:10px 12px;background:{PANEL};border-bottom:1px solid {LINE};font-family:{SANS};font-size:10px;font-weight:bold;'
       f'letter-spacing:0.2em;text-transform:uppercase;color:{MUTED};')
 TD = f'padding:9px 10px;border-bottom:1px solid {LINE2};'
-NUM = f'font:13px {MONO};color:{HI};white-space:nowrap;'
+NUM = f'font:13px {MONO};color:{HI};'
 NONE = f'<span style="font-family:{MONO};font-size:12px;color:#4e3f3a;">&mdash;</span>'
 
 IMG = "https://img.swcombine.com/"
 TRAVEL_ICON = "https://images.swcombine.com//client/icons/travel-planner.png"
 MAP = "https://www.swcombine.com/rules/?Galaxy_Map&amp;"
 ASSETS = "https://raw.githubusercontent.com/freezehun/subduco-assets/dev/images/"
-thumb = lambda src, alt, s=40: f'<img src="{IMG}/{src}" alt="{alt}" width="{s}" height="{s}" style="margin:0 3px 0 0;vertical-align:middle;">'
+thumb = lambda src, alt, s=40: f'<img src="{IMG}/{src}" alt="{alt}" width="{s}" height="{s}" style="margin-right:3px;vertical-align:middle;">'
 cr = lambda v: f'<span style="{NUM}">{v}&nbsp;&#8377;</span>'
 
 h = []
@@ -132,30 +132,36 @@ V = {
     "Csilla": (1942, "Chiss Space", ("low", "Restricted"), [("System", a(MAP + "systemID=385", "Csilla") + " (-320, 200)"), ("Planet", a(MAP + "planetID=1957", "Csilla") + " (6, 14)"), ("City", "Ac`siel (5, 4)"), ("Ground", "(8, 6)")],
                "Access regulated by the Chiss Ascendancy.", "travelClass=0&amp;supplied=1&amp;galX=-320&amp;galY=200&amp;sysX=6&amp;sysY=14&amp;surfX=5&amp;surfY=4&amp;groundX=8&amp;groundY=6"),
     "Nimban": (2026, "Hutt Space", ("ok", "Public"), [("System", a(MAP + "systemID=1488", "Nimban") + " (340, 60)"), ("Planet", a(MAP + "planetID=5648", "Nimban") + " (10, 6)"), ("City", "Nelvaan (8, 2)"), ("Ground", "(17, 15)")],
-               None, "travelClass=0&amp;supplied=1&amp;galX=340&amp;galY=60&amp;sysX=10&amp;sysY=6&amp;surfX=8&amp;surfY=2&amp;groundX=17&amp;groundY=15"),
-    "Shownar": (1840, "Torch Nebula", ("ok", "Public"), [("System", a(MAP + "systemID=1346", "Shownar") + " (194, -368)"), ("Position", "(9, 15)"), ("Station", "[SSS] Yeh olde Subduco Home Shop! &amp; Vehicle Pickup")],
-               None, "travelClass=2&amp;supplied=1&amp;galX=194&amp;galY=-368&amp;sysX=9&amp;sysY=15"),
+               "Open to all visitors.", "travelClass=0&amp;supplied=1&amp;galX=340&amp;galY=60&amp;sysX=10&amp;sysY=6&amp;surfX=8&amp;surfY=2&amp;groundX=17&amp;groundY=15"),
+    "Shownar": (1840, "Torch Nebula", ("ok", "Public"), [("System", a(MAP + "systemID=1346", "Shownar") + " (194, -368)"), ("Orbit", "(9, 15)"), ("Station", "[SSS] Yeh olde Subduco Home Shop!"), ("Type", "Space station")],
+               "Home shop &amp; vehicle pickup.", "travelClass=2&amp;supplied=1&amp;galX=194&amp;galY=-368&amp;sysX=9&amp;sysY=15"),
     "Tatooine": (1839, "Arkanis", ("ok", "Public"), [("System", a(MAP + "systemID=178", "Tatoo") + " (296, -248)"), ("Planet", a(MAP + "planetID=632", "Tatooine") + " (6, 12)"), ("City", "Mos Espa Grand Arena (9, 8)"), ("Ground", "(4, 11)")],
-               None, "travelClass=0&amp;supplied=1&amp;galX=296&amp;galY=-248&amp;sysX=6&amp;sysY=12&amp;surfX=9&amp;surfY=8&amp;groundX=4&amp;groundY=11"),
+               "Open to all visitors.", "travelClass=0&amp;supplied=1&amp;galX=296&amp;galY=-248&amp;sysX=6&amp;sysY=12&amp;surfX=9&amp;surfY=8&amp;groundX=4&amp;groundY=11"),
 }
 NUMS = {"Csilla": 1, "Nimban": 2, "Shownar": 3, "Tatooine": 4}
-def vbox(name, top):
+CELL = f'width:50%;vertical-align:top;background:{PANEL};border-left:1px solid {LINE};border-right:1px solid {LINE};'
+def vhead(name):
+    """Name, access and details: one template for all four, labels in a fixed column so values line up."""
     vid, sector, (bk, bt), rows, note, travel = V[name]
-    edge = ""
-    lines = "".join(f'<div style="margin:0 0 2px;"><span style="color:{MUTED};font-size:10px;letter-spacing:0.12em;text-transform:uppercase;">{k}</span> {v}</div>' for k, v in rows)
-    note_html = f'<div style="margin:6px 0 0;font-size:11px;font-style:italic;color:{GOLD_T};">{note}</div>' if note else ""
-    return (f'<td valign="top" width="50%" style="width:50%;vertical-align:top;padding:12px 12px 10px;background:{PANEL};border:1px solid {LINE};{edge}">'
+    href = f"https://www.swcombine.com/members/vendor/view.php?vendorID={vid}"
+    lines = "".join(f'<tr><td width="62" valign="top" style="color:{MUTED};font-size:10px;letter-spacing:.12em;text-transform:uppercase;">{k}</td><td valign="top">{v}</td></tr>' for k, v in rows)
+    return (f'<td valign="top" width="50%" style="{CELL}border-top:1px solid {LINE};padding:12px 12px 0;">'
             f'<div style="margin:0 0 4px;font-family:{SANS};font-size:15px;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;">'
-            f'<a target="_blank" rel="noopener noreferrer" href="https://www.swcombine.com/members/vendor/view.php?vendorID={vid}">'
-            f'<img src="{ASSETS}num-{NUMS[name]}.png" alt="{NUMS[name]}" width="24" height="24" style="border:0;width:24px;height:24px;vertical-align:middle;margin-right:8px;"></a>'
-            f'{a(f"https://www.swcombine.com/members/vendor/view.php?vendorID={vid}", name, HI, "vertical-align:middle;")}</div>'
+            f'<a target="_blank" rel="noopener noreferrer" href="{href}"><img src="{ASSETS}num-{NUMS[name]}.png" alt="{NUMS[name]}" width="24" height="24" style="border:0;width:24px;height:24px;vertical-align:middle;margin-right:8px;"></a>'
+            f'{a(href, name, HI, "vertical-align:middle;")}</div>'
             f'<div style="margin:0 0 8px;">{badge(bk, bt)} <span style="font-family:{SANS};font-size:11px;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;color:{GOLD_T};">{sector}</span></div>'
-            f'<div style="font-size:12px;line-height:1.5;color:{TXT};">{lines}</div>{note_html}'
+            f'<table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-size:12px;line-height:18px;color:{TXT};">{lines}</table>'
+            f'<div style="margin:6px 0 0;font-size:11px;font-style:italic;color:{GOLD_T};line-height:16px;">{note}</div></td>')
+def vfoot(name):
+    """Set Destination sits in its own row, so it lines up across a pair whatever the text above."""
+    travel = V[name][5]
+    return (f'<td valign="bottom" width="50%" style="{CELL}border-bottom:1px solid {LINE};padding:0 12px 10px;">'
             f'<div style="margin:8px 0 0;padding:7px 0 0;border-top:1px solid {LINE};">'
             f'<a target="_blank" rel="noopener noreferrer" href="{TRAVEL}{travel}" style="font-family:{SANS};font-size:11px;font-weight:bold;letter-spacing:0.12em;text-transform:uppercase;color:{GOLD_T};text-decoration:none;">'
             f'<img src="{TRAVEL_ICON}" alt="" width="18" height="18" style="border:0;vertical-align:middle;margin-right:5px;width:18px;height:18px;">Set Destination</a></div></td>')
-VT = '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;table-layout:fixed;"><tr>'
-h.append(VT + vbox("Csilla", True) + vbox("Nimban", True) + '</tr></table>')
+VT = '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;table-layout:fixed;">'
+vpair = lambda l, r: VT + '<tr>' + vhead(l) + vhead(r) + '</tr><tr>' + vfoot(l) + vfoot(r) + '</tr></table>'
+h.append(vpair("Csilla", "Nimban"))
 POS = {"Csilla": (-320, 200, "r"), "Nimban": (340, 60, "l"), "Tatooine": (296, -248, "l"), "Shownar": (194, -368, "l")}
 LBL_W = {"Csilla": 74, "Nimban": 78, "Tatooine": 92, "Shownar": 92}   # label widths, so left-hand labels end at the pin
 pins, prev = [], 0.0
@@ -176,7 +182,7 @@ pins.append(f'<div style="height:0;padding-top:{100 - prev:g}%;"></div>')
 h.append(f'<div style="line-height:0;">'
          f'<img src="{MAP_IMG}" alt="Map of Subduco vendor locations" width="100%" style="border:0;width:100%;height:auto;vertical-align:top;">'
          + "".join(pins) + '</div>')
-h.append(VT + vbox("Shownar", False) + vbox("Tatooine", False) + '</tr></table>')
+h.append(vpair("Shownar", "Tatooine"))
 
 # raw materials: two halves that stack on phones
 h.append(h3("Raw Materials"))
@@ -275,6 +281,7 @@ html = "".join(h)
 # SWC drops these properties when it saves, so don't spend bytes on them
 import re
 html = re.sub(r'display:(?:block|inline-block);', '', html)
+html = html.replace(":0.", ":.")   # letter-spacing:0.1em -> .1em
 assert "\n" not in html
 open(OUT, "w", encoding="utf-8", newline="").write(html)
 print(len(html))
