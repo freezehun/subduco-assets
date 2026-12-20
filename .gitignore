@@ -1,0 +1,3 @@
+# SWC's own galaxy map is downloaded at build time, not stored here
+build/
+__pycache__/
