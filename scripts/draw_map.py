@@ -3,6 +3,7 @@ import sys
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 OUT, BASE = sys.argv[1], sys.argv[2]
+PLAIN = "--plain" in sys.argv[3:]   # no markers: the page puts clickable ones on top
 W, H = 1000, 1000
 MAP_Y = 0                        # where the 1000x1000 map sits on the canvas
 F = "C:/Windows/Fonts/"
@@ -56,7 +57,7 @@ def poly(pts, fill, width):
     for x, y in pts[1:-1]:
         r = width / 2
         d.ellipse((x - r, y - r, x + r, y + r), fill=fill)
-for n, (name, sector, lines, (tag, tagc), coords, corner) in enumerate(shops, 1):   # then markers and labels on top
+for n, (name, sector, lines, (tag, tagc), coords, corner) in enumerate([] if PLAIN else shops, 1):   # then markers and labels on top
     px, py = to_px(*coords)
     # numbered marker
     d.ellipse((px - 27, py - 27, px + 27, py + 27), outline=(120, 30, 22), width=4)

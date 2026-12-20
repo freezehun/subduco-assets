@@ -51,6 +51,8 @@ IMG = "https://img.swcombine.com/"
 TRAVEL_ICON = "https://images.swcombine.com//client/icons/travel-planner.png"
 MAP = "https://www.swcombine.com/rules/?Galaxy_Map&amp;"
 ASSETS = "https://raw.githubusercontent.com/freezehun/subduco-assets/dev/images/"
+thumb = lambda src, alt, s=40: f'<img src="{IMG}/{src}" alt="{alt}" width="{s}" height="{s}" style="margin:0 3px 0 0;vertical-align:middle;">'
+cr = lambda v: f'<span style="{NUM}">{v}&nbsp;&#8377;</span>'
 
 h = []
 h.append(f'<div style="margin:0 auto;padding:0;width:100%;width:min(1000px, max(300px, calc(100vw - 440px)));box-sizing:border-box;background:#0c0909;color:{TXT};font-family:{SERIF};'
@@ -91,9 +93,10 @@ for t in [
 h.append(h3("Services"))
 services = ["Production Management", "Facility &amp; Station Construction", "Datacard Rentals", "Personalized Production Orders"]
 HALF = 'flex:1 1 230px;box-sizing:border-box;'
+QUAD = 'flex:1 1 50%;min-width:230px;box-sizing:border-box;'
 h.append('<div style="display:flex;flex-wrap:wrap;margin:0 -5px;">')
 for s_ in services:
-    h.append(f'<div style="{HALF}padding:0 5px 10px;"><div style="padding:12px 14px;background:{PANEL};border:1px solid {LINE};border-left:3px solid {RED};">'
+    h.append(f'<div style="{QUAD}padding:0 5px 10px;"><div style="padding:12px 14px;background:{PANEL};border:1px solid {LINE};border-left:3px solid {RED};">'
              f'<div style="font-family:{SANS};font-size:14px;font-weight:bold;color:{HI};letter-spacing:0.04em;margin:0 0 6px;">{s_}</div>{badge("ok", "Available")}</div></div>')
 h.append('</div>')
 
@@ -139,7 +142,8 @@ def vbox(name, top):
     note_html = f'<div style="margin:6px 0 0;font-size:11px;font-style:italic;color:{GOLD_T};">{note}</div>' if note else ""
     return (f'<td valign="top" width="50%" style="width:50%;vertical-align:top;padding:12px 12px 10px;background:{PANEL};border:1px solid {LINE};{edge}">'
             f'<div style="margin:0 0 4px;font-family:{SANS};font-size:15px;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;">'
-            f'<img src="{ASSETS}num-{NUMS[name]}.png" alt="{NUMS[name]}" width="24" height="24" style="border:0;width:24px;height:24px;vertical-align:middle;margin-right:8px;">'
+            f'<a target="_blank" rel="noopener noreferrer" href="https://www.swcombine.com/members/vendor/view.php?vendorID={vid}">'
+            f'<img src="{ASSETS}num-{NUMS[name]}.png" alt="{NUMS[name]}" width="24" height="24" style="border:0;width:24px;height:24px;vertical-align:middle;margin-right:8px;"></a>'
             f'{a(f"https://www.swcombine.com/members/vendor/view.php?vendorID={vid}", name, HI, "vertical-align:middle;")}</div>'
             f'<div style="margin:0 0 8px;">{badge(bk, bt)} <span style="font-family:{SANS};font-size:11px;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;color:{GOLD_T};">{sector}</span></div>'
             f'<div style="font-size:12px;line-height:1.5;color:{TXT};">{lines}</div>{note_html}'
@@ -148,8 +152,38 @@ def vbox(name, top):
             f'<img src="{TRAVEL_ICON}" alt="" width="18" height="18" style="border:0;vertical-align:middle;margin-right:5px;width:18px;height:18px;">Set Destination</a></div></td>')
 VT = '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;table-layout:fixed;"><tr>'
 h.append(VT + vbox("Csilla", True) + vbox("Nimban", True) + '</tr></table>')
-h.append(f'<img src="{MAP_IMG}" alt="Map of Subduco vendor locations" width="100%" style="border:0;display:block;width:100%;height:auto;">')
+POS = {"Csilla": (-320, 200, "r"), "Nimban": (340, 60, "l"), "Shownar": (194, -368, "l"), "Tatooine": (296, -248, "l")}
+pins = []
+for name, (gx, gy, side) in POS.items():
+    vid = V[name][0]
+    left, top = (500 + gx) / 10, (500 - gy) / 10
+    lbl = (f'<span style="display:inline-block;vertical-align:middle;padding:2px 7px;background:#0c0909;border:1px solid #46281f;'
+           f'font:bold 12px {SANS};letter-spacing:0.08em;text-transform:uppercase;color:{HI};">{name}</span>')
+    pin = f'<img src="{ASSETS}num-{NUMS[name]}.png" alt="{NUMS[name]}" width="28" height="28" style="border:0;width:28px;height:28px;vertical-align:middle;margin:0 5px;">'
+    where = f"left:{left:g}%;margin-left:-19px;" if side == "r" else f"right:{100 - left:g}%;margin-right:-19px;"
+    pins.append(f'<a target="_blank" rel="noopener noreferrer" href="https://www.swcombine.com/members/vendor/view.php?vendorID={vid}" title="{name} vendor" '
+                f'style="position:absolute;top:{top:g}%;{where}margin-top:-14px;line-height:28px;white-space:nowrap;text-decoration:none;">'
+                + (pin + lbl if side == "r" else lbl + pin) + '</a>')
+h.append(f'<div style="position:relative;overflow:hidden;line-height:0;">'
+         f'<img src="{MAP_IMG}" alt="Map of Subduco vendor locations" width="100%" style="border:0;display:block;width:100%;height:auto;">'
+         + "".join(pins) + '</div>')
 h.append(VT + vbox("Shownar", False) + vbox("Tatooine", False) + '</tr></table>')
+
+# raw materials: two halves that stack on phones
+h.append(h3("Raw Materials"))
+h.append(f'<p style="{P}">Prices per unit.</p>')
+mats = [(1, "Quantum", "1,405"), (2, "Meleenium", "140"), (3, "Ardanium", "1,100"), (4, "Rudic", "2,000"),
+        (6, "Duracrete", "320"), (10, "Rockivory", "1,000"), (11, "Tibanna Gas", "700"), (12, "Nova", "4,975"),
+        (13, "Varium", "4,200"), (14, "Varmigio", "499"), (15, "Lommite", "700"), (16, "Hibridium", "27,000"),
+        (17, "Durelium", "3,000")]
+half = (len(mats) + 1) // 2
+h.append('<div style="display:flex;flex-wrap:wrap;margin:0 -6px;">')
+for part in (mats[:half], mats[half:]):
+    rows = "".join(f'<tr><td width="40" style="{TD}width:40px;padding-right:0;">{thumb(f"materials/{mid}/main.png", nm, 30)}</td>'
+                   f'<td style="{TD}font-family:{SANS};font-weight:bold;color:{HI};">{nm}</td>'
+                   f'<td align="right" style="{TD}text-align:right;">{cr(pr)}</td></tr>' for mid, nm, pr in part)
+    h.append(f'<div style="{HALF}padding:0 6px;">' + TABLE + f'{rows}</table></div>')
+h.append('</div>')
 
 # products: picture | name + stock | prices stacked, so it works narrow
 h.append(h3("Products"))
@@ -163,7 +197,6 @@ products = [
     ("ships/254/main.png", "Class-A Cargo Container Mk II", ok, "1,000,000", "150,000"),
     ("items/1/main.jpg", "Keycard", low, "On demand", "150"),
 ]
-cr = lambda v: f'<span style="{NUM}">{v}&nbsp;&#8377;</span>'
 SMALL = f'font-family:{SANS};font-size:9px;font-weight:bold;letter-spacing:0.16em;color:{MUTED};'
 h.append(TABLE + f'<tr><td style="{TH}" colspan="2">Product</td><td style="{TH}text-align:right;" align="right">MSRP / Datacard</td></tr>')
 for img, name, stock, msrp, dc in products:
@@ -174,40 +207,18 @@ for img, name, stock, msrp, dc in products:
              f'<div style="margin-top:3px;"><span style="{SMALL}">DC </span>{cr(dc) if dc else NONE}</div></td></tr>')
 h.append('</table>')
 
-# bounty hunter packages: thumbnails sit under the name so rows stay narrow
+# bounty hunter packages: two columns (one per vehicle), three rows each; stack on phones
 h.append(h3("Bounty Hunter Starter Packages"))
 h.append(f'<p style="{P}">A YT-2000 with one to three ground vehicles aboard &mdash; ready to hunt from day one.</p>')
 YT, PSM, BANTHA = "ships/65/main.png", "vehicles/81/main.jpg", "vehicles/13/main.png"
-packs = [
-    ("Single Pack", "Personnel Skiff", PSM, 1, "13,800,000"),
-    ("Double Pack", "Personnel Skiff", PSM, 2, "15,100,000"),
-    ("Triple Pack", "Personnel Skiff", PSM, 3, "16,400,000"),
-    ("Single Pack", "Bantha", BANTHA, 1, "13,800,000"),
-    ("Double Pack", "Bantha", BANTHA, 2, "15,100,000"),
-    ("Triple Pack", "Bantha", BANTHA, 3, "16,400,000"),
-]
-thumb = lambda src, alt, s=40: f'<img src="{IMG}/{src}" alt="{alt}" width="{s}" height="{s}" style="margin:0 3px 0 0;vertical-align:middle;">'
-h.append(TABLE + f'<tr><td style="{TH}">Package</td><td style="{TH}text-align:right;" align="right">Price</td></tr>')
-for name, veh, src, n, price in packs:
-    plural = veh + ("s" if n > 1 else "")
-    h.append(f'<tr><td style="{TD}"><div style="font-family:{SANS};font-weight:bold;color:{HI};letter-spacing:0.03em;">{name} <span style="font-family:{MONO};font-weight:normal;font-size:11px;color:{MUTED};">YT-2000 + {n}&times; {plural}</span></div>'
-             f'<div style="margin-top:6px;">{thumb(YT, "YT-2000", 46)}' + thumb(src, veh) * n + '</div></td>'
-             f'<td style="{TD}text-align:right;" align="right">{cr(price)}</td></tr>')
-h.append('</table>')
-
-# raw materials: two halves that stack on phones
-h.append(h3("Raw Materials"))
-mats = [(1, "Quantum", "1,405"), (2, "Meleenium", "140"), (3, "Ardanium", "1,100"), (4, "Rudic", "2,000"),
-        (6, "Duracrete", "320"), (10, "Rockivory", "1,000"), (11, "Tibanna Gas", "700"), (12, "Nova", "4,975"),
-        (13, "Varium", "4,200"), (14, "Varmigio", "499"), (15, "Lommite", "700"), (16, "Hibridium", "27,000"),
-        (17, "Durelium", "3,000")]
-half = (len(mats) + 1) // 2
+prices = [(1, "Single Pack", "13,800,000"), (2, "Double Pack", "15,100,000"), (3, "Triple Pack", "16,400,000")]
 h.append('<div style="display:flex;flex-wrap:wrap;margin:0 -6px;">')
-for part in (mats[:half], mats[half:]):
-    rows = "".join(f'<tr><td width="40" style="{TD}width:40px;padding-right:0;">{thumb(f"materials/{mid}/main.png", nm, 30)}</td>'
-                   f'<td style="{TD}font-family:{SANS};font-weight:bold;color:{HI};">{nm}</td>'
-                   f'<td align="right" style="{TD}text-align:right;">{cr(pr)}</td></tr>' for mid, nm, pr in part)
-    h.append(f'<div style="{HALF}padding:0 6px;">' + TABLE + f'<tr><td colspan="2" style="{TH}">Material</td><td align="right" style="{TH}text-align:right;">Per unit</td></tr>{rows}</table></div>')
+for veh, src in (("Personnel Skiff", PSM), ("Bantha", BANTHA)):
+    rows = "".join(
+        f'<tr><td style="{TD}"><div style="font-family:{SANS};font-weight:bold;color:{HI};letter-spacing:0.03em;">{name} <span style="font-family:{MONO};font-weight:normal;font-size:11px;color:{MUTED};">+{n}&times;</span></div>'
+        f'<div style="margin-top:6px;">{thumb(YT, "YT-2000", 34)}' + thumb(src, veh, 30) * n + '</div></td>'
+        f'<td style="{TD}text-align:right;" align="right">{cr(price)}</td></tr>' for n, name, price in prices)
+    h.append(f'<div style="{QUAD}padding:0 6px 10px;">' + TABLE + f'<tr><td colspan="2" style="{TH}">YT-2000 + {veh}</td></tr>{rows}</table></div>')
 h.append('</div>')
 
 # vacancies
