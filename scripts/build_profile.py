@@ -50,9 +50,10 @@ NONE = f'<span style="font-family:{MONO};font-size:12px;color:#4e3f3a;">&mdash;<
 IMG = "https://img.swcombine.com/"
 TRAVEL_ICON = "https://images.swcombine.com//client/icons/travel-planner.png"
 MAP = "https://www.swcombine.com/rules/?Galaxy_Map&amp;"
+ASSETS = "https://raw.githubusercontent.com/freezehun/subduco-assets/dev/images/"
 
 h = []
-h.append(f'<div style="margin:0 auto;padding:0;width:100%;max-width:800px;background:#0c0909;color:{TXT};font-family:{SERIF};'
+h.append(f'<div style="margin:0 auto;padding:0;width:100%;max-width:1000px;box-sizing:border-box;background:#0c0909;color:{TXT};font-family:{SERIF};'
          f'border:1px solid {LINE};border-top:3px solid {RED};">')
 
 # masthead (the faction page already shows the banner)
@@ -136,9 +137,9 @@ def vbox(name, top):
     edge = ""
     lines = "".join(f'<div style="margin:0 0 2px;"><span style="color:{MUTED};font-size:10px;letter-spacing:0.12em;text-transform:uppercase;">{k}</span> {v}</div>' for k, v in rows)
     note_html = f'<div style="margin:6px 0 0;font-size:11px;font-style:italic;color:{GOLD_T};">{note}</div>' if note else ""
-    return (f'<td valign="{"bottom" if top else "top"}" width="50%" style="width:50%;vertical-align:{"bottom" if top else "top"};padding:12px 12px 10px;background:{PANEL};border:1px solid {LINE};{edge}">'
+    return (f'<td valign="top" width="50%" style="width:50%;vertical-align:top;padding:12px 12px 10px;background:{PANEL};border:1px solid {LINE};{edge}">'
             f'<div style="margin:0 0 4px;font-family:{SANS};font-size:15px;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;">'
-            f'<span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:{RED};border:2px solid {HI};color:{HI};text-align:center;font-size:12px;letter-spacing:0;margin-right:8px;vertical-align:middle;">{NUMS[name]}</span>'
+            f'<img src="{ASSETS}num-{NUMS[name]}.png" alt="{NUMS[name]}" width="24" height="24" style="border:0;width:24px;height:24px;vertical-align:middle;margin-right:8px;">'
             f'{a(f"https://www.swcombine.com/members/vendor/view.php?vendorID={vid}", name, HI, "vertical-align:middle;")}</div>'
             f'<div style="margin:0 0 8px;">{badge(bk, bt)} <span style="font-family:{SANS};font-size:11px;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;color:{GOLD_T};">{sector}</span></div>'
             f'<div style="font-size:12px;line-height:1.5;color:{TXT};">{lines}</div>{note_html}'
