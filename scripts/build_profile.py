@@ -55,7 +55,7 @@ thumb = lambda src, alt, s=40: f'<img src="{IMG}/{src}" alt="{alt}" width="{s}" 
 cr = lambda v: f'<span style="{NUM}">{v}&nbsp;&#8377;</span>'
 
 h = []
-h.append(f'<div style="margin:0 auto;padding:0;width:100%;width:min(1000px, max(300px, calc(100vw - 440px)));box-sizing:border-box;background:#0c0909;color:{TXT};font-family:{SERIF};'
+h.append(f'<div style="margin:0 auto;padding:0;width:100%;background:#0c0909;color:{TXT};font-family:{SERIF};'
          f'border:1px solid {LINE};border-top:3px solid {RED};">')
 
 # masthead (the faction page already shows the banner)
@@ -92,13 +92,17 @@ for t in [
 # services: two blocks that sit side by side when there is room and stack on phones
 h.append(h3("Services"))
 services = ["Production Management", "Facility &amp; Station Construction", "Datacard Rentals", "Personalized Production Orders"]
-HALF = 'flex:1 1 230px;box-sizing:border-box;'
-QUAD = 'flex:1 1 50%;min-width:230px;box-sizing:border-box;'
-h.append('<div style="display:flex;flex-wrap:wrap;margin:0 -5px;">')
-for s_ in services:
-    h.append(f'<div style="{QUAD}padding:0 5px 10px;"><div style="padding:12px 14px;background:{PANEL};border:1px solid {LINE};border-left:3px solid {RED};">'
-             f'<div style="font-family:{SANS};font-size:14px;font-weight:bold;color:{HI};letter-spacing:0.04em;margin:0 0 6px;">{s_}</div>{badge("ok", "Available")}</div></div>')
-h.append('</div>')
+def grid2(cells, gap=12):
+    """Two equal columns as a table: SWC strips display/flex, tables survive."""
+    rows = []
+    for i in range(0, len(cells), 2):
+        pair = cells[i:i + 2] + [""] * (2 - len(cells[i:i + 2]))
+        rows.append(f'<tr><td valign="top" width="50%" style="width:50%;vertical-align:top;padding:0 0 {gap}px;">{pair[0]}</td>'
+                    f'<td width="{gap}" style="width:{gap}px;font-size:0;">&nbsp;</td>'
+                    f'<td valign="top" width="50%" style="width:50%;vertical-align:top;padding:0 0 {gap}px;">{pair[1]}</td></tr>')
+    return '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;table-layout:fixed;">' + "".join(rows) + '</table>'
+h.append(grid2([f'<div style="padding:12px 14px;background:{PANEL};border:1px solid {LINE};border-left:3px solid {RED};">'
+                f'<div style="font-family:{SANS};font-size:14px;font-weight:bold;color:{HI};letter-spacing:0.04em;margin:0 0 6px;">{s_}</div>{badge("ok", "Available")}</div>' for s_ in services], 10))
 
 # point of sale
 h.append(h3("Point of Sale"))
@@ -152,20 +156,25 @@ def vbox(name, top):
             f'<img src="{TRAVEL_ICON}" alt="" width="18" height="18" style="border:0;vertical-align:middle;margin-right:5px;width:18px;height:18px;">Set Destination</a></div></td>')
 VT = '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;table-layout:fixed;"><tr>'
 h.append(VT + vbox("Csilla", True) + vbox("Nimban", True) + '</tr></table>')
-POS = {"Csilla": (-320, 200, "r"), "Nimban": (340, 60, "l"), "Shownar": (194, -368, "l"), "Tatooine": (296, -248, "l")}
-pins = []
-for name, (gx, gy, side) in POS.items():
+POS = {"Csilla": (-320, 200, "r"), "Nimban": (340, 60, "l"), "Tatooine": (296, -248, "l"), "Shownar": (194, -368, "l")}
+LBL_W = {"Csilla": 74, "Nimban": 78, "Tatooine": 92, "Shownar": 92}   # label widths, so left-hand labels end at the pin
+pins, prev = [], 0.0
+for i, (name, (gx, gy, side)) in enumerate(sorted(POS.items(), key=lambda kv: -kv[1][1])):
     vid = V[name][0]
-    left, top = (500 + gx) / 10, (500 - gy) / 10
-    lbl = (f'<span style="display:inline-block;vertical-align:middle;padding:2px 7px;background:#0c0909;border:1px solid #46281f;'
-           f'font:bold 12px {SANS};letter-spacing:0.08em;text-transform:uppercase;color:{HI};">{name}</span>')
-    pin = f'<img src="{ASSETS}num-{NUMS[name]}.png" alt="{NUMS[name]}" width="28" height="28" style="border:0;width:28px;height:28px;vertical-align:middle;margin:0 5px;">'
-    where = f"left:{left:g}%;margin-left:-19px;" if side == "r" else f"right:{100 - left:g}%;margin-right:-19px;"
-    pins.append(f'<a target="_blank" rel="noopener noreferrer" href="https://www.swcombine.com/members/vendor/view.php?vendorID={vid}" title="{name} vendor" '
-                f'style="position:absolute;top:{top:g}%;{where}margin-top:-14px;line-height:28px;white-space:nowrap;text-decoration:none;">'
-                + (pin + lbl if side == "r" else lbl + pin) + '</a>')
-h.append(f'<div style="position:relative;overflow:hidden;line-height:0;">'
-         f'<img src="{MAP_IMG}" alt="Map of Subduco vendor locations" width="100%" style="border:0;display:block;width:100%;height:auto;">'
+    x, y = (500 + gx) / 10, (500 - gy) / 10
+    href = f"https://www.swcombine.com/members/vendor/view.php?vendorID={vid}"
+    lw = LBL_W[name]
+    pin_td = (f'<td width="38" style="width:38px;padding:0;text-align:center;" align="center">{a(href, f"<img src=\"{ASSETS}num-{NUMS[name]}.png\" alt=\"{NUMS[name]}\" width=\"28\" height=\"28\" style=\"border:0;width:28px;height:28px;vertical-align:middle;\">")}</td>')
+    lbl_td = (f'<td width="{lw}" style="width:{lw}px;padding:0;">{a(href, name, HI, f"padding:2px 6px;background:#0c0909;border:1px solid #46281f;font:bold 12px {SANS};letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;")}</td>')
+    inner = (pin_td + lbl_td) if side == "r" else (lbl_td + pin_td)
+    shift = -19 if side == "r" else -(19 + lw)
+    pull = "margin-top:-100%;" if i == 0 else ""
+    pins.append(f'<div style="height:0;{pull}padding-top:{y - prev:g}%;margin-left:{x:g}%;line-height:28px;">'
+                f'<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:-14px 0 0 {shift}px;height:28px;"><tr>{inner}</tr></table></div>')
+    prev = y
+pins.append(f'<div style="height:0;padding-top:{100 - prev:g}%;"></div>')
+h.append(f'<div style="line-height:0;">'
+         f'<img src="{MAP_IMG}" alt="Map of Subduco vendor locations" width="100%" style="border:0;width:100%;height:auto;vertical-align:top;">'
          + "".join(pins) + '</div>')
 h.append(VT + vbox("Shownar", False) + vbox("Tatooine", False) + '</tr></table>')
 
@@ -177,13 +186,13 @@ mats = [(1, "Quantum", "1,405"), (2, "Meleenium", "140"), (3, "Ardanium", "1,100
         (13, "Varium", "4,200"), (14, "Varmigio", "499"), (15, "Lommite", "700"), (16, "Hibridium", "27,000"),
         (17, "Durelium", "3,000")]
 half = (len(mats) + 1) // 2
-h.append('<div style="display:flex;flex-wrap:wrap;margin:0 -6px;">')
+cols = []
 for part in (mats[:half], mats[half:]):
     rows = "".join(f'<tr><td width="40" style="{TD}width:40px;padding-right:0;">{thumb(f"materials/{mid}/main.png", nm, 30)}</td>'
                    f'<td style="{TD}font-family:{SANS};font-weight:bold;color:{HI};">{nm}</td>'
                    f'<td align="right" style="{TD}text-align:right;">{cr(pr)}</td></tr>' for mid, nm, pr in part)
-    h.append(f'<div style="{HALF}padding:0 6px;">' + TABLE + f'{rows}</table></div>')
-h.append('</div>')
+    cols.append(TABLE + f'{rows}</table>')
+h.append(grid2(cols))
 
 # products: picture | name + stock | prices stacked, so it works narrow
 h.append(h3("Products"))
@@ -212,14 +221,14 @@ h.append(h3("Bounty Hunter Starter Packages"))
 h.append(f'<p style="{P}">A YT-2000 with one to three ground vehicles aboard &mdash; ready to hunt from day one.</p>')
 YT, PSM, BANTHA = "ships/65/main.png", "vehicles/81/main.jpg", "vehicles/13/main.png"
 prices = [(1, "Single Pack", "13,800,000"), (2, "Double Pack", "15,100,000"), (3, "Triple Pack", "16,400,000")]
-h.append('<div style="display:flex;flex-wrap:wrap;margin:0 -6px;">')
+cols = []
 for veh, src in (("Personnel Skiff", PSM), ("Bantha", BANTHA)):
     rows = "".join(
         f'<tr><td style="padding:9px 10px 0;"><div style="font-family:{SANS};font-weight:bold;color:{HI};letter-spacing:0.03em;">{name} <span style="font-family:{MONO};font-weight:normal;font-size:11px;color:{MUTED};">+{n}&times;</span></div></td>'
         f'<td style="padding:9px 10px 0;text-align:right;" align="right">{cr(price)}</td></tr>'
         f'<tr><td colspan="2" style="{TD}padding-top:6px;white-space:nowrap;">{thumb(YT, "YT-2000", 34)}' + thumb(src, veh, 30) * n + '</td></tr>' for n, name, price in prices)
-    h.append(f'<div style="{QUAD}padding:0 6px 10px;">' + TABLE + f'<tr><td colspan="2" style="{TH}">YT-2000 + {veh}</td></tr>{rows}</table></div>')
-h.append('</div>')
+    cols.append(TABLE + f'<tr><td colspan="2" style="{TH}">YT-2000 + {veh}</td></tr>{rows}</table>')
+h.append(grid2(cols))
 
 # vacancies
 h.append(h3("Vacant Positions"))
@@ -263,6 +272,9 @@ h.append(f'<table width="100%" cellpadding="0" cellspacing="0" border="0" style=
          f'</tr></table></div>')
 
 html = "".join(h)
+# SWC drops these properties when it saves, so don't spend bytes on them
+import re
+html = re.sub(r'display:(?:block|inline-block);', '', html)
 assert "\n" not in html
 open(OUT, "w", encoding="utf-8", newline="").write(html)
 print(len(html))
